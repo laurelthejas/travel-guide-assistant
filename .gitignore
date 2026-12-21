@@ -24,3 +24,6 @@ data/datasets/eval_results.csv
 .idea/
 Thumbs.db
 .DS_Store
+
+# Screenshots and results of the browser agent
+data/agent_runs/

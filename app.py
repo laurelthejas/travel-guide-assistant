@@ -5,6 +5,7 @@ Run:  .venv\\Scripts\\streamlit.exe run app.py      (LLM server must be running)
 """
 import json
 import time
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -12,6 +13,7 @@ from pypdf import PdfReader
 
 import config
 import mcp_client
+from browser_agent import process as browser_run
 from rag import agentic_rag, basic_rag, evaluation, graph_rag, llm
 
 st.set_page_config(page_title="Travel Guide Assistant", page_icon="🧭", layout="wide")
@@ -67,7 +69,7 @@ def timed(fn, *args):
 GRAPH_MISSING = "GraphRAG index not built yet. Run `.venv\\Scripts\\python.exe 3_build_graphrag.py` first."
 
 tabs = st.tabs(["📘 Overview", "📄 Documents", "🔎 RAG", "🕸️ GraphRAG", "🤖 Agentic RAG",
-                "⚖️ Compare All", "✅ Evaluation", "🔌 MCP"])
+                "⚖️ Compare All", "✅ Evaluation", "🔌 MCP", "🖱️ Browser Agent"])
 
 # ================================================================== OVERVIEW
 with tabs[0]:
@@ -334,3 +336,59 @@ with tabs[7]:
                         "only the model server needs to be running.")
             st.code(json.dumps({"mcpServers": {"travel-guide-assistant": {
                 "command": mcp_client.SERVER.command, "args": mcp_client.SERVER.args}}}, indent=2), language="json")
+
+
+# ================================================================== BROWSER AGENT
+def show_agent_run():
+    """The turns so far. While a run is in progress, Streamlit calls this again every second (see run_every below)."""
+    for event in browser_run.events():
+        if "error" in event:
+            st.error(event["error"])
+        elif event.get("end") == "finished" and event["completed"]:
+            st.success(f"**Task completed in {event['turns']} turns and {event['seconds']} s. Answer:** {event['answer']}")
+        elif "end" in event:
+            st.warning(f"The run ended after {event['turns']} turns without completing the task. "
+                       "Try another task or question.")
+        else:
+            with st.container(border=True):
+                text, picture = st.columns([3, 2])
+                text.markdown(f"**Turn {event['turn']}**\n\n👁️ **Observation:** {event['page']}\n\n"
+                              f"💭 **Thought:** {event['thought']}\n\n🖱️ **Action:** {event['action']}")
+                text.caption(f"Chosen from: {', '.join(event['options'])}. {event['note']}")
+                if event["shot"] and Path(event["shot"]).exists():
+                    picture.image(event["shot"], caption="The page after this turn")
+    if st.session_state.get("agent_live") and not browser_run.running():
+        st.session_state.agent_live = False
+        st.rerun()                                   # the run has ended: refresh the buttons
+
+
+with tabs[8]:
+    st.subheader("🖱️ An agent that uses this app in a browser")
+    st.markdown("The agent opens this app in its own browser window and does one task there. It works in a **ReAct** loop "
+                "(reason + act): it reads the page, writes a short thought, and chooses an action. The result is what "
+                "it reads next. It uses the same model as the other tabs and stays inside this app.")
+    agent_tasks = json.loads(config.BROWSER_TASKS.read_text(encoding="utf-8"))
+    task = st.selectbox("Task", [None, *agent_tasks], index=1,
+                        format_func=lambda t: f"On the {t['tab']} tab, ask: {t['question']}" if t else TYPE_OWN)
+    if task is None:
+        tab_col, question_col = st.columns([1, 4])
+        task = {"tab": tab_col.selectbox("Tab", ["RAG", "Agentic RAG"], key="agent_tab"),
+                "question": " ".join(question_col.text_input("Question for the agent", key="agent_question").split())}
+    visible = st.checkbox("Show the agent's browser window")
+    busy = browser_run.running()
+    start_col, stop_col, _ = st.columns([1, 1, 6])
+    if start_col.button("▶️ Start", type="primary", key="agent_start", disabled=busy or not task["question"]):
+        browser_run.start(task, visible)
+        st.session_state.agent_live = True           # this window follows the run
+        st.rerun()
+    if stop_col.button("⏹️ Stop", key="agent_stop", disabled=not busy):
+        browser_run.stop()
+        st.session_state.agent_live = False
+        st.rerun()
+    if busy and not st.session_state.get("agent_live"):
+        # Another window started this run, or this page was refreshed. The agent's own window also ends up here.
+        if st.button("A run is in progress. Follow it here", key="agent_follow"):
+            st.session_state.agent_live = True
+            st.rerun()
+    elif "agent_live" in st.session_state:
+        st.fragment(show_agent_run, run_every=1 if st.session_state.agent_live else None)()
