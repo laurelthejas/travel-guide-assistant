@@ -4,6 +4,7 @@ llm.py - a tiny wrapper around the LLM server.
 Both the chat model and the embedding model are called through the standard
 OpenAI-compatible API, so the same code works with llama.cpp or Ollama.
 """
+import json
 from functools import lru_cache
 
 from openai import OpenAI
@@ -26,6 +27,19 @@ def chat(prompt, system="You are a helpful travel assistant.", max_tokens=200, t
         temperature=temperature,
     )
     return response.choices[0].message.content.strip()
+
+
+def chat_json(messages, schema, max_tokens=120, temperature=0.1, seed=None):
+    """Send a conversation to the chat model and return a dictionary that fits the JSON schema (the server enforces it)."""
+    response = _client().chat.completions.create(
+        model=config.CHAT_MODEL,
+        messages=messages,
+        max_tokens=max_tokens,
+        temperature=temperature,
+        seed=seed,
+        response_format={"type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": schema}},
+    )
+    return json.loads(response.choices[0].message.content, strict=False)   # a reply may contain a line break
 
 
 def embed(texts):

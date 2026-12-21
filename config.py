@@ -52,3 +52,12 @@ SAMPLE_QUESTIONS = DATASET_DIR / "sample_questions.json"  # dropdown questions, 
 CHUNK_SIZE = 800      # characters per chunk
 CHUNK_OVERLAP = 150   # characters shared between neighbouring chunks
 TOP_K = 3             # how many chunks the retriever returns
+
+# ---------------------------------------------------------------- Browser agent settings (see BROWSER_AGENT.md)
+APP_URL = "http://localhost:8501"      # the only address the agent's browser may open; must be on this computer
+AGENT_MAX_TURNS = 10                   # the agent stops after this many turns
+AGENT_BROWSERS = ["msedge", "chrome", "chromium"]   # tried in this order; "chromium" needs: playwright install chromium
+BROWSER_TASKS = DATASET_DIR / "browser_tasks.json"  # the agent's practice tasks (in git)
+AGENT_RUNS_DIR = ROOT / "data" / "agent_runs"       # screenshots and results of the agent (not in git)
+AGENT_LOG = AGENT_RUNS_DIR / "latest_run.jsonl"         # the turns of the run started in the app
+AGENT_MAX_SECONDS = 600                # a run is stopped after this many seconds

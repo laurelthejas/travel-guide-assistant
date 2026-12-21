@@ -1,0 +1,14 @@
+[
+  {"id": 1, "tab": "RAG", "question": "How tall is the Burj Khalifa?", "keywords": ["828"]},
+  {"id": 2, "tab": "Agentic RAG", "question": "For the World's Fair of which year was the Eiffel Tower built?", "keywords": ["1889"]},
+  {"id": 3, "tab": "RAG", "question": "In which year did the French Revolution begin in Paris?", "keywords": ["1789"]},
+  {"id": 4, "tab": "Agentic RAG", "question": "Who founded the Tower of London?", "keywords": ["william"]},
+  {"id": 5, "tab": "RAG", "question": "What is the ancient amphitheatre in Rome called?", "keywords": ["colosseum"]},
+  {"id": 6, "tab": "Agentic RAG", "question": "In which year did the Sydney Harbour Bridge open?", "keywords": ["1932"]},
+  {"id": 7, "tab": "RAG", "question": "For the World's Fair of which year was the Eiffel Tower built?", "keywords": ["1889"]},
+  {"id": 8, "tab": "Agentic RAG", "question": "What did the Dutch call their colony on Manhattan?", "keywords": ["new amsterdam"]},
+  {"id": 9, "tab": "RAG", "question": "Who founded the Tower of London?", "keywords": ["william"]},
+  {"id": 10, "tab": "Agentic RAG", "question": "In which year did the Louvre Abu Dhabi open?", "keywords": ["2017"]},
+  {"id": 11, "tab": "RAG", "question": "In which year did the Sydney Harbour Bridge open?", "keywords": ["1932"]},
+  {"id": 12, "tab": "Agentic RAG", "question": "What is the open hole at the top of the Pantheon's dome called?", "keywords": ["oculus"]}
+]
