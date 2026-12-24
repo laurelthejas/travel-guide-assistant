@@ -18,11 +18,15 @@ def chunk_text(text, size=config.CHUNK_SIZE, overlap=config.CHUNK_OVERLAP):
     while start < len(text):
         end = min(start + size, len(text))
         if end < len(text):
-            end = text.rfind(" ", start, end) + 1 or end   # don't cut words in half
-        chunks.append(text[start:end].strip())
+            space = text.rfind(" ", start, end) + 1        # don't cut words in half,
+            if space - start > overlap:                    # unless the only space is so early that the next piece would
+                end = space                                # start before this one
+        piece = text[start:end].strip()
+        if piece:
+            chunks.append(piece)
         if end == len(text):
             break
-        start = end - overlap
+        start = end - overlap                              # always after the previous start, as end - start > overlap
     return chunks
 
 

@@ -26,7 +26,7 @@ def chat(prompt, system="You are a helpful travel assistant.", max_tokens=200, t
         max_tokens=max_tokens,
         temperature=temperature,
     )
-    return response.choices[0].message.content.strip()
+    return (response.choices[0].message.content or "").strip()     # the server can return no text
 
 
 def chat_json(messages, schema, max_tokens=120, temperature=0.1, seed=None):
@@ -39,7 +39,12 @@ def chat_json(messages, schema, max_tokens=120, temperature=0.1, seed=None):
         seed=seed,
         response_format={"type": "json_schema", "json_schema": {"name": "reply", "strict": True, "schema": schema}},
     )
-    return json.loads(response.choices[0].message.content, strict=False)   # a reply may contain a line break
+    text = response.choices[0].message.content or ""
+    try:
+        return json.loads(text, strict=False)                         # a reply may contain a line break
+    except ValueError:
+        cut = " (it was cut off at the length limit)" if response.choices[0].finish_reason == "length" else ""
+        raise RuntimeError(f"The model's reply was not valid JSON{cut}.") from None
 
 
 def embed(texts):
