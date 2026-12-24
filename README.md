@@ -12,6 +12,8 @@ ways, so you can compare them side by side. Everything runs **locally on a norma
 The same three approaches are also available to other AI applications through an [MCP server](#mcp-server), and a
 [browser agent](#browser-agent) can use the app by itself.
 
+![How a question is answered: it comes from the app, an MCP client or the browser agent, goes to RAG, GraphRAG or Agentic RAG, and a 135M language model on this computer writes the answer with its sources.](images/travel_flow.svg)
+
 > 🪟 Built and tested on Windows 11, so the `.bat` launchers and setup commands below are for Windows; on macOS or Linux the Python code should work as is, started with `python llm_server.py` and then `streamlit run app.py`.
 
 ## Quick start
@@ -151,7 +153,7 @@ travel-guide-assistant/
 ├── city_content.py           <- the text of the 10 travel guides
 ├── rag/                      <- the three approaches + evaluation
 ├── browser_agent/            <- the browser agent: ReAct loop, browser control
-├── images/                   <- screenshots for BROWSER_AGENT.md
+├── images/                   <- diagrams, and screenshots for BROWSER_AGENT.md
 ├── data/pdfs/                <- the 10 generated PDFs
 ├── data/datasets/            <- golden_dataset.json, sample_questions.json, browser_tasks.json; feedback.csv + eval_results.csv (written by the app, not in git)
 ├── models/                   <- the two model files (not in git, ~173 MB)
@@ -208,7 +210,7 @@ Answers get much better with a bigger model, for example **Llama 3.2 3B via [Oll
 | **"DLL load failed … An Application Control policy has blocked this file"** | Windows **Smart App Control** can block some compiled Python packages. It blocked LanceDB on the development PC, which is why GraphRAG uses the small `rag/numpy_vector_store.py` instead. Don't switch GraphRAG back to LanceDB. |
 | Answers are **wrong or strange** | Expected with a 135M model. Check the retrieved chunks/graph data: if the right text was found, the retrieval worked and the model is the weak link. |
 | The **first answer is slow** | The first requests can be slower while the models load. GraphRAG is always the slowest (~20–30 s per answer). |
-| You see a **"Network URL"** when the app starts | The app can be opened from other devices on the same network. To keep it on your PC only, add `--server.address localhost` to the `streamlit` line in `start_demo.bat`. |
+| The app should open on another device on the same network | By default the app only listens on this PC (`address = "127.0.0.1"` in `.streamlit/config.toml`). To share it on purpose, change that line to `address = "0.0.0.0"`. Everyone on the network can then use every tab, including the browser agent, so turn it back afterwards. |
 
 ## License
 

@@ -18,6 +18,7 @@ import json
 
 MAX_STRING_CHARS = 200
 MAX_LIST_ITEMS = 2
+MAX_BODY_BYTES = 1_000_000    # a chat request larger than this is refused
 
 
 def add_limits(schema):
@@ -43,7 +44,16 @@ class JsonSchemaAdapter:
     def __init__(self, app):
         self.app = app
 
+    @staticmethod
+    async def refuse(send, status, text):
+        await send({"type": "http.response.start", "status": status, "headers": [(b"content-type", b"text/plain")]})
+        await send({"type": "http.response.body", "body": text.encode()})
+
     async def __call__(self, scope, receive, send):
+        # Requests from a web page carry an Origin header; the app, GraphRAG and the agent call from Python and send none.
+        # So a website open in the browser cannot use the model server.
+        if scope["type"] == "http" and any(k == b"origin" for k, _ in scope["headers"]):
+            return await self.refuse(send, 403, "Requests from web pages are not accepted.")
         if scope["type"] != "http" or scope["path"] != "/v1/chat/completions":
             return await self.app(scope, receive, send)
 
@@ -52,6 +62,8 @@ class JsonSchemaAdapter:
             message = await receive()
             body += message.get("body", b"")
             more = message.get("more_body", False)
+            if len(body) > MAX_BODY_BYTES:
+                return await self.refuse(send, 413, "The request is too large.")
 
         try:
             data = json.loads(body)

@@ -11,6 +11,7 @@ At question time GraphRAG does Retrieval, Augmentation and Generation for us:
     GLOBAL search - reads the community reports (good for "across all cities" questions)
 """
 import asyncio
+import re
 from functools import lru_cache
 
 import pandas as pd
@@ -84,7 +85,8 @@ def graph_retrieve(question, max_entities=4, max_relations=8, max_texts=3):
     ents, rels, units = t["entities"], t["relationships"], t["text_units"]
 
     q = question.lower()
-    matched = ents[ents["title"].str.lower().apply(lambda title: f" {title} " in f" {q} ")]
+    # A name counts when no letter or digit touches it, so "Paris?" and "(London)" are found too.
+    matched = ents[ents["title"].str.lower().apply(lambda title: re.search(rf"(?<!\w){re.escape(title)}(?!\w)", q) is not None)]
     matched = matched.sort_values("degree", ascending=False).head(max_entities)
     titles = list(matched["title"])
 
@@ -93,7 +95,8 @@ def graph_retrieve(question, max_entities=4, max_relations=8, max_texts=3):
 
     # source text: text units that mention the most matched entities
     unit_ids = pd.Series([uid for ids in matched["text_unit_ids"] for uid in ids]).value_counts()
-    texts = list(units.set_index("id").loc[unit_ids.index[:max_texts], "text"]) if len(unit_ids) else []
+    # reindex + dropna: a text unit missing from the table (for example after a partial rebuild) is skipped
+    texts = list(units.set_index("id")["text"].reindex(unit_ids.index[:max_texts]).dropna()) if len(unit_ids) else []
 
     facts = [f"{r.source} -- related to -- {r.target}" for r in related.itertuples()]
     context = ("Graph facts:\n" + "\n".join(facts) + "\n\nSource text:\n" + "\n\n".join(texts)) if titles else ""
@@ -107,6 +110,7 @@ def subgraph_dot(entity_titles, max_edges=25):
     edges = rels[rels["source"].isin(entity_titles) | rels["target"].isin(entity_titles)]
     edges = edges.sort_values("weight", ascending=False).head(max_edges)
     lines = ['graph G { rankdir=LR; node [shape=box, style="rounded,filled", fillcolor="#eef3ff", fontsize=10];']
-    lines += [f'"{t}" [fillcolor="#ffd966"];' for t in entity_titles]
-    lines += [f'"{e.source}" -- "{e.target}";' for e in edges.itertuples()]
+    name = lambda t: '"' + str(t).replace("\\", "\\\\").replace('"', '\\"') + '"'   # quotes and backslashes kept as text
+    lines += [f'{name(t)} [fillcolor="#ffd966"];' for t in entity_titles]
+    lines += [f'{name(e.source)} -- {name(e.target)};' for e in edges.itertuples()]
     return "\n".join(lines + ["}"])

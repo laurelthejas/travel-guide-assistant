@@ -29,13 +29,7 @@ Every turn has three parts:
 
 The result of the action is what the agent reads in the next turn. The loop ends when the LLM chooses `finish`.
 
-```mermaid
-flowchart LR
-    O["👁️ Observation<br/>read the page"] --> T["💭 Thought<br/>one short sentence"]
-    T --> A["🖱️ Action<br/>choose from a list"]
-    A -->|the page changes| O
-    A -->|finish| R["✅ Answer<br/>copied from the page"]
-```
+![The loop: the task starts it; in each turn Playwright reads the page, the LLM writes a short thought and picks one action from a short list, and the page change starts the next turn. Choosing finish copies the answer from the page. The agent stays inside this app, with at most 10 turns and a Stop button.](images/browser_agent_flow.svg)
 
 A complete run looks like this:
 
@@ -64,7 +58,7 @@ actions that make sense on the page:
 | `finish` | An answer is on the page |
 
 - 🧩 **Always a valid action:** a JSON schema limits the reply to the actions in the list.
-- 🔀 **A real choice:** the list is shuffled in every turn, so picking the first item every time does not work.
+- 🔀 **A real choice:** the list is shuffled in every turn, so picking the first item every time does not work. A seed sets the shuffle: the app picks a new seed for each run, so a second try can go differently, and `--seed` on the command line repeats a run's shuffles. The evaluation uses seeds 0, 1 and 2, which is why it runs each task 3 times.
 - 🔁 **Recovery:** an action that changed nothing is not offered again until the page changes.
 - 📋 **An exact answer:** the answer is copied from the page. The model does not rewrite it.
 
@@ -76,7 +70,7 @@ actions that make sense on the page:
 - 🧼 **A clean browser:** every run starts with a fresh profile, without the cookies, logins or history of the normal browser.
 - 🔒 **A short list of actions:** downloads, feedback, and the GraphRAG, Compare All, Evaluation, MCP and Browser Agent tabs are not
   on it.
-- ⏹️ **Always under control:** one run at a time, at most 10 turns and about 10 minutes, and a **Stop** button.
+- ⏹️ **Always under control:** one run at a time, at most 10 turns, no new turn after 10 minutes, and a **Stop** button.
 
 ## How to run it
 

@@ -275,11 +275,14 @@ def schema_input(tool_name, field, spec):
     """One input widget for one tool argument, built from the JSON schema the server sent."""
     key, label, tip = f"mcp_{tool_name}_{field}", field, spec.get("description")
     if "enum" in spec:
-        return st.selectbox(label, spec["enum"], index=spec["enum"].index(spec.get("default", spec["enum"][0])),
+        default = spec.get("default")
+        return st.selectbox(label, spec["enum"], index=spec["enum"].index(default) if default in spec["enum"] else 0,
                             key=key, help=tip)
     if spec.get("type") == "integer":
-        return int(st.number_input(label, min_value=spec.get("minimum"), max_value=spec.get("maximum"),
-                                   value=spec.get("default", 1), step=1, key=key, help=tip))
+        low = spec.get("minimum")
+        start = spec.get("default", low if low is not None else 1)
+        return int(st.number_input(label, min_value=low, max_value=spec.get("maximum"),
+                                   value=start, step=1, key=key, help=tip))
     return st.text_input(label, value=spec.get("default", SAMPLE_QUESTIONS[0]), key=key, help=tip)
 
 
@@ -368,7 +371,7 @@ with tabs[8]:
                 "(reason + act): it reads the page, writes a short thought, and chooses an action. The result is what "
                 "it reads next. It uses the same model as the other tabs and stays inside this app.")
     agent_tasks = json.loads(config.BROWSER_TASKS.read_text(encoding="utf-8"))
-    task = st.selectbox("Task", [None, *agent_tasks], index=1,
+    task = st.selectbox("Task", [None, *agent_tasks], index=1 if agent_tasks else 0,
                         format_func=lambda t: f"On the {t['tab']} tab, ask: {t['question']}" if t else TYPE_OWN)
     if task is None:
         tab_col, question_col = st.columns([1, 4])

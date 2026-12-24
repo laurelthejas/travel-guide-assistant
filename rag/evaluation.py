@@ -26,6 +26,8 @@ def load_golden():
 
 def keyword_score(answer, keywords):
     answer = answer.lower()
+    if not keywords:                                  # a golden question without keywords scores 0, never a crash
+        return 0.0
     found = [k for k in keywords if k.lower() in answer]
     return len(found) / len(keywords)
 
@@ -53,7 +55,14 @@ def run_evaluation(approaches, on_progress=None):
 
 
 # ------------------------------------------------------------ human feedback
+def spreadsheet_safe(text, limit=2000):
+    """Text that a spreadsheet shows as text: a leading =, +, - or @ would make it a formula."""
+    text = str(text)[:limit]
+    return "'" + text if text[:1] in ("=", "+", "-", "@", "\t", "\r") else text
+
+
 def save_feedback(approach, question, answer, rating, comment=""):
+    question, answer, comment = spreadsheet_safe(question), spreadsheet_safe(answer, 20000), spreadsheet_safe(comment)
     new_file = not config.FEEDBACK_FILE.exists()
     with open(config.FEEDBACK_FILE, "a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)

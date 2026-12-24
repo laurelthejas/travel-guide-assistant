@@ -2,6 +2,7 @@
 # from the project folder (start_demo.bat, run_app.bat, or "streamlit run app.py").
 
 [server]
+address = "127.0.0.1"     # only this computer can open the app (it can start the browser agent); see README to share it
 showEmailPrompt = false   # don't stop at the first-run "Email:" question in the console
 
 [browser]

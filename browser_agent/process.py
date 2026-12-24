@@ -9,10 +9,12 @@ import json
 import random
 import subprocess
 import sys
+import threading
 
 import config
 
 _run = None      # the program of the latest run, or None before the first one
+_lock = threading.Lock()   # each app window runs in its own thread, so starting and stopping take turns
 
 
 def running():
@@ -22,21 +24,27 @@ def running():
 def start(task, show):
     """Start a run, unless one is already in progress."""
     global _run
-    if running():
-        return
-    config.AGENT_RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    command = [sys.executable, str(config.ROOT / "run_browser_agent.py"), "--json",
-               f"--tab={task['tab']}", f"--question={task['question']}",
-               "--seed", str(random.randrange(1000))]     # a new shuffle each time, so a second try can go differently
-    with open(config.AGENT_LOG, "w", encoding="utf-8") as log:
-        _run = subprocess.Popen(command + ["--show"] * show, cwd=config.ROOT, stdout=log, stderr=subprocess.STDOUT)
+    with _lock:
+        if running():
+            return
+        config.AGENT_RUNS_DIR.mkdir(parents=True, exist_ok=True)
+        command = [sys.executable, str(config.ROOT / "run_browser_agent.py"), "--json",
+                   f"--tab={task['tab']}", f"--question={task['question']}",
+                   "--seed", str(random.randrange(1000))]     # a new shuffle each time, so a second try can go differently
+        with open(config.AGENT_LOG, "w", encoding="utf-8") as log:
+            _run = subprocess.Popen(command + ["--show"] * show, cwd=config.ROOT, stdout=log, stderr=subprocess.STDOUT)
 
 
 def stop():
     """End the agent's own program. Its browser closes with it."""
-    if running():
-        _run.terminate()
-        _run.wait(timeout=10)
+    with _lock:
+        if running():
+            _run.terminate()
+            try:
+                _run.wait(timeout=10)
+            except subprocess.TimeoutExpired:     # it did not end in time, so it is stopped at once
+                _run.kill()
+                _run.wait(timeout=10)
 
 
 def events():

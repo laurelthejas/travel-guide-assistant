@@ -104,6 +104,11 @@ def main():
     except RuntimeError as err:                      # expected problems: a short message, not a traceback
         print(json.dumps({"error": str(err)}) if args.json else f"Error: {err}", flush=True)
         sys.exit(1)
+    except Exception as err:                         # anything else: in --json runs the app's tab still shows why
+        if not args.json:
+            raise
+        print(json.dumps({"error": f"{type(err).__name__}: {err}"}), flush=True)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
