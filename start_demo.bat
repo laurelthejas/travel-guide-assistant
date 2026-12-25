@@ -41,7 +41,7 @@ REM ---- 2. start the model server, unless it is already running
 curl -s -o nul http://127.0.0.1:8000/v1/models
 if errorlevel 1 (
     echo Starting the model server in a new minimised window...
-    start "Travel Guide Assistant - model server" /min cmd /k .venv\Scripts\python.exe llm_server.py
+    start "Travel Guide Assistant - model server" /min cmd /k .venv\Scripts\python.exe llm\llm_server.py
 ) else (
     echo The model server is already running.
 )

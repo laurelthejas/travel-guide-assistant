@@ -1,7 +1,7 @@
 # 🧭 Travel Guide Assistant: RAG vs GraphRAG vs Agentic RAG
 
 An app that answers questions about **10 city travel guides (PDF, 5 pages each)** in three different
-ways, so you can compare them side by side. Everything runs **locally on a normal laptop CPU**: no cloud, no API keys.
+ways, so they can be compared side by side. Everything runs **locally on a normal laptop CPU**: no cloud, no API keys.
 
 | Approach | How it finds knowledge | Built with |
 |---|---|---|
@@ -14,43 +14,45 @@ The same three approaches are also available to other AI applications through an
 
 ![How a question is answered: it comes from the app, an MCP client or the browser agent, goes to RAG, GraphRAG or Agentic RAG, and a 135M language model on this computer writes the answer with its sources.](images/travel_flow.svg)
 
-> 🪟 Built and tested on Windows 11, so the `.bat` launchers and setup commands below are for Windows; on macOS or Linux the Python code should work as is, started with `python llm_server.py` and then `streamlit run app.py`.
+> 🪟 Built and tested on Windows 11, so the `.bat` launchers and setup commands below are for Windows; on macOS or Linux the Python code should work as is, started with `python llm/llm_server.py` and then `streamlit run app.py`.
 
 ## Quick start
 
 Double-click **`start_demo.bat`**. It:
 
 1. checks that the setup is complete,
-2. starts the local model server in its own minimised window (or reuses it if it is already running),
+2. starts the local model server in its own minimized window (or reuses it if it is already running),
 3. waits until the model server is ready,
-4. starts the app, which opens at **http://localhost:8501** in your browser.
+4. starts the app, which opens at **http://localhost:8501** in the browser.
 
 Double-clicking again while the app is running just opens it in the browser again.
 **To stop:** close the app window and the "model server" window.
 
-> 🛠️ The first time, do [Setup](#setup-first-time) and [Build the data](#build-the-data-one-time) first.
+> ⚙️ The first time, do [Setup](#setup-first-time) and [Build the data](#build-the-data-one-time) first.
 
 ## What the app shows
 
-| Tab | What you see |
+| Tab | What it shows |
 |---|---|
 | 📘 **Overview** | How each approach works (with diagrams) and the system status |
 | 📄 **Documents** | Download and preview the 10 PDFs |
 | 🔎 **RAG** | The answer, the retrieved chunks, the exact prompt sent to the model, and 👍/👎 feedback |
-| 🕸️ **GraphRAG** | Local or global search, a picture of the knowledge-graph neighbourhood, the graph data used, and 👍/👎 |
+| 🕸️ **GraphRAG** | Local or global search, a picture of the knowledge-graph neighborhood, the graph data used, and 👍/👎 |
 | 🤖 **Agentic RAG** | The answer and a step-by-step trace of the agent's decisions, plus 👍/👎 |
 | ⚖️ **Compare All** | One question, all three approaches side by side |
-| ✅ **Evaluation** | Runs 13 "golden" questions through all three approaches, scores them, and summarises user feedback |
+| ✅ **Evaluation** | Runs 13 "golden" questions through all three approaches, scores them, and summarizes user feedback |
 | 🔌 **MCP** | Connects to the app's MCP server, lists its tools, builds a form from each tool's input schema, and shows the result and the JSON-RPC request |
-| 🖱️ **Browser Agent** | An agent that opens this app in a browser and does a task by itself, shown turn by turn with its thought, action and a screenshot |
+| 🧑‍💻 **Browser Agent** | An agent that opens this app in a browser and does a task by itself, shown turn by turn with its thought, action and a screenshot |
 
-💡 Every question box has a **Sample questions** dropdown: pick one of 9 questions, or type your own as before. Each
+📖 [DETAILS.md](DETAILS.md) explains RAG, GraphRAG, Agentic RAG, the evaluation and the MCP server, with a screenshot of each.
+
+💡 Every question box has a **Sample questions** dropdown: pick one of 9 questions, or type a new one as before. Each
 sample was tested several times and answered correctly by all three approaches (GraphRAG with local search); they are
 listed in `data/datasets/sample_questions.json`.
 
 ## The models
 
-| Role | Model | Licence | Size |
+| Role | Model | License | Size |
 |---|---|---|---|
 | Answers (LLM) | [SmolLM2-135M-Instruct](https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct) | Apache 2.0 | ~138 MB |
 | Embeddings | [BAAI bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) | MIT | ~35 MB |
@@ -63,20 +65,21 @@ OpenAI-compatible API on `http://127.0.0.1:8000/v1`.
 
 ## Expected results
 
-With the 135M-parameter model, the ✅ Evaluation tab gave (13 questions, October 2026):
+The ✅ Evaluation tab runs 13 questions with known answers through all three approaches. With the 135M-parameter model:
 
-| Approach | Average score | 👍 answers | Average time |
-|---|---|---|---|
-| 🕸️ GraphRAG | 0.56 | 9 of 13 | ~23 s |
-| 🔎 RAG | 0.54 | 8 of 13 | ~2.5 s |
-| 🤖 Agentic RAG | 0.50 | 8 of 13 | ~3.5 s |
+| Approach | Best at | Average time |
+|---|---|---|
+| 🕸️ GraphRAG | The highest overall score, and questions that need facts from several guides | ~23 s |
+| 🔎 RAG | Direct facts, with the fastest answers | ~2.5 s |
+| 🤖 Agentic RAG | Direct facts, with a step-by-step trace of every decision | ~3.5 s |
 
-GraphRAG was the only approach that scored on the "global" questions, the ones that need information from several
-guides, but it is about 10 times slower. Most wrong answers come from the size of the answer model, not from the retrieval.
+GraphRAG is the approach that answers the "global" questions, which combine information from several guides, and it
+takes about 10 times longer per answer. Most missed answers come from the compact answer model, not from the retrieval,
+and a bigger model can be used with the same retrieval (see [Using a bigger model](#using-a-bigger-model)).
 
 ## MCP server
 
-`mcp_server.py` makes the travel guides available to any [Model Context Protocol](https://modelcontextprotocol.io)
+`mcp_tools/mcp_server.py` makes the travel guides available to any [Model Context Protocol](https://modelcontextprotocol.io)
 (MCP) client, such as an IDE or a desktop AI assistant. MCP is an open standard for connecting AI applications to
 tools and data. The server offers five read-only tools:
 
@@ -92,7 +95,7 @@ The times include starting the server, which takes about 25–30 s for the two t
 
 The client starts the server itself and talks to it over stdin/stdout (the stdio transport), so there is no need to
 run it by hand: only the model server has to be running. To connect another MCP client, add a server entry like this,
-with the path to your project folder:
+with the path to the project folder:
 
 ```json
 {
@@ -105,12 +108,12 @@ with the path to your project folder:
 }
 ```
 
-The file and key names differ between clients, so check your client's documentation. The 🔌 MCP tab shows this entry
-with the paths of your own computer.
+The file and key names differ between clients, so check the client's documentation. The 🔌 MCP tab shows this entry
+with this computer's paths.
 
 ## Browser agent
 
-The 🖱️ **Browser Agent** tab runs an LLM agent that uses this app the way a person would: it reads the page, writes a short
+The 🧑‍💻 **Browser Agent** tab runs an LLM agent that uses this app the way a person would: it reads the page, writes a short
 thought, chooses an action such as opening a tab or clicking **Ask**, and reads the result. This loop is called ReAct
 ("Reason + Act", [arXiv:2210.03629](https://arxiv.org/abs/2210.03629)).
 
@@ -131,10 +134,10 @@ How it works, screenshots and full results: **[BROWSER_AGENT.md](BROWSER_AGENT.m
 | Calls to the chat and embedding models | `rag/llm.py` |
 | Golden-dataset scoring + 👍/👎 feedback | `rag/evaluation.py`, `data/datasets/golden_dataset.json`, `data/datasets/feedback.csv` |
 | The app (9 tabs) | `app.py` |
-| MCP server (5 tools) + the client used by the 🔌 MCP tab | `mcp_server.py`, `mcp_client.py` |
+| MCP server (5 tools) + the client used by the 🔌 MCP tab | `mcp_tools/mcp_server.py`, `mcp_tools/mcp_client.py` |
 | Browser agent (ReAct loop, browser control, command line) | `browser_agent/`, `run_browser_agent.py`, `data/datasets/browser_tasks.json` |
 | All settings | `config.py` |
-| Local model server (+ JSON adapter for GraphRAG) | `llm_server.py`, `llm_server_config.json` |
+| Local model server (+ JSON adapter for GraphRAG) | `llm/llm_server.py`, `llm/llm_server_config.json` |
 
 ### Project map
 
@@ -143,14 +146,13 @@ travel-guide-assistant/
 ├── start_demo.bat            <- start everything (double-click)
 ├── start_llm_server.bat      <- start only the model server
 ├── run_app.bat               <- start only the app (model server must already run)
-├── app.py, config.py, llm_server.py
-├── mcp_server.py, mcp_client.py  <- MCP server + the app's MCP client
+├── app.py, config.py          <- the app and its settings
+├── llm/                      <- the local model server and its model list
+├── mcp_tools/                <- MCP server + the app's MCP client
 ├── run_browser_agent.py      <- the browser agent from the command line
+├── DETAILS.md                <- how each part works, with screenshots
 ├── BROWSER_AGENT.md          <- how the browser agent works
-├── 1_generate_pdfs.py        <- step 1 of "Build the data"
-├── 2_build_chroma.py         <- step 2
-├── 3_build_graphrag.py       <- step 3
-├── city_content.py           <- the text of the 10 travel guides
+├── setup/                    <- the 3 steps of "Build the data" + the text of the 10 travel guides
 ├── rag/                      <- the three approaches + evaluation
 ├── browser_agent/            <- the browser agent: ReAct loop, browser control
 ├── images/                   <- diagrams, and screenshots for BROWSER_AGENT.md
@@ -168,7 +170,7 @@ On Windows, in PowerShell:
 
 ```powershell
 winget install Python.Python.3.11
-cd path\to\travel-guide-assistant  # the folder you cloned the project into
+cd path\to\travel-guide-assistant  # the folder the project was cloned into
 py -3.11 -m venv .venv            # or: & "$env:LOCALAPPDATA\Programs\Python\Python311\python.exe" -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m pip install "llama-cpp-python[server]==0.3.36" --only-binary=llama-cpp-python --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu
@@ -182,9 +184,9 @@ py -3.11 -m venv .venv            # or: & "$env:LOCALAPPDATA\Programs\Python\Pyt
 2. Run these in order:
 
 ```powershell
-.venv\Scripts\python.exe 1_generate_pdfs.py     # 10 PDFs -> data/pdfs/
-.venv\Scripts\python.exe 2_build_chroma.py      # chunks + embeddings -> chroma_db/        (~1 min)
-.venv\Scripts\python.exe 3_build_graphrag.py    # knowledge graph -> graphrag/output/     (~10-20 min)
+.venv\Scripts\python.exe setup\1_generate_pdfs.py     # 10 PDFs -> data/pdfs/
+.venv\Scripts\python.exe setup\2_build_chroma.py      # chunks + embeddings -> chroma_db/        (~1 min)
+.venv\Scripts\python.exe setup\3_build_graphrag.py    # knowledge graph -> graphrag/output/     (~10-20 min)
 ```
 
 If step 3 is interrupted, just run it again: finished parts are cached in `graphrag/cache/` and are reused.
@@ -195,8 +197,8 @@ Answers get much better with a bigger model, for example **Llama 3.2 3B via [Oll
 
 1. `ollama pull llama3.2:3b` and `ollama pull bge-m3`
 2. In `config.py`, switch the three LLM settings to the Ollama block (it is already there, commented out).
-3. Rebuild both indexes (`2_build_chroma.py` and `3_build_graphrag.py`), because the embedding model changed.
-   With a bigger model you can also set `METHOD = "standard"` in `3_build_graphrag.py` (see the notes below).
+3. Rebuild both indexes (`setup/2_build_chroma.py` and `setup/3_build_graphrag.py`), because the embedding model changed.
+   With a bigger model, it is also possible to set `METHOD = "standard"` in `setup/3_build_graphrag.py` (see the notes below).
 
 ## Troubleshooting
 
@@ -206,7 +208,7 @@ Answers get much better with a bigger model, for example **Llama 3.2 3B via [Oll
 | **"The model server did not answer within 2 minutes"** | Look at the "model server" window for the error. Often port 8000 is still used by an old server window: close it and try again. |
 | A tab says the **index is not built** | Run the matching step in [Build the data](#build-the-data-one-time). |
 | The 🔌 MCP tab says **"Could not start the MCP server"** | Install the packages again with `.venv\Scripts\python.exe -m pip install -r requirements.txt`: the `mcp` package was added later. |
-| The 🖱️ Browser Agent tab says **"No browser found"** | Install Edge or Chrome, or run `.venv\Scripts\python.exe -m playwright install chromium`. |
+| The 🧑‍💻 Browser Agent tab says **"No browser found"** | Install Edge or Chrome, or run `.venv\Scripts\python.exe -m playwright install chromium`. |
 | **"DLL load failed … An Application Control policy has blocked this file"** | Windows **Smart App Control** can block some compiled Python packages. It blocked LanceDB on the development PC, which is why GraphRAG uses the small `rag/numpy_vector_store.py` instead. Don't switch GraphRAG back to LanceDB. |
 | Answers are **wrong or strange** | Expected with a 135M model. Check the retrieved chunks/graph data: if the right text was found, the retrieval worked and the model is the weak link. |
 | The **first answer is slow** | The first requests can be slower while the models load. GraphRAG is always the slowest (~20–30 s per answer). |
@@ -215,29 +217,29 @@ Answers get much better with a bigger model, for example **Llama 3.2 3B via [Oll
 ## License
 
 MIT: see [LICENSE](LICENSE). The GraphRAG prompt and settings files come from Microsoft GraphRAG (also MIT); its
-notice and the list of included files are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The models and Python
+notice and the list of included files are in [REFERENCES.md](REFERENCES.md). The models and Python
 packages are downloaded during setup and keep their own licenses.
 
 ## Design notes
 
-- **GraphRAG "fast" vs "standard":** with the 135M-parameter model we use `--method fast`. Entities and relationships are found
+- **GraphRAG "fast" vs "standard":** with the 135M-parameter model, the build uses `--method fast`. Entities and relationships are found
   with NLP (noun phrases that appear together), and the LLM only writes the community reports. With a bigger LLM, set
-  `METHOD = "standard"` in `3_build_graphrag.py` so the LLM extracts the graph itself. A side effect of "fast": names
+  `METHOD = "standard"` in `setup/3_build_graphrag.py` so the LLM extracts the graph itself. A side effect of "fast": names
   can be split, for example "Statue of Liberty" becomes the entities STATUE and LIBERTY.
 - **Agent decisions:** a big LLM would normally make the agent's *route* and *grade* decisions. Here they use simple
   rules and embedding similarity, which keeps them fast and consistent with a 135M-parameter model. The LangGraph loop is the same either way.
   The [browser agent](#browser-agent) lets the model make every decision, by choosing from a short list of valid actions in every turn.
-- **`llm_server.py`** contains a short adapter. GraphRAG requests JSON in the newer `json_schema` format, so the adapter
+- **`llm/llm_server.py`** contains a short adapter. GraphRAG requests JSON in the newer `json_schema` format, so the adapter
   converts that into llama.cpp's grammar-constrained `json_object`. As a result, even the 135M-parameter model always returns
   valid JSON.
 - **GraphRAG's vector store:** GraphRAG normally stores its embeddings in LanceDB, which Smart App Control blocked on
   the development PC. `rag/numpy_vector_store.py` (about 100 lines) keeps the few hundred vectors in parquet files and searches
   them with cosine similarity. It is registered as vector store type `numpy` in `graphrag/settings.yaml`.
-- **One MCP server process per call:** the 🔌 MCP tab starts `mcp_server.py` for every call and closes it afterwards.
+- **One MCP server process per call:** the 🔌 MCP tab starts `mcp_tools/mcp_server.py` for every call and closes it afterwards.
   That keeps each call independent and the client code short, at the cost of the start-up time. A client that keeps
   the server running pays that cost only once.
 - **Stdout in the MCP server:** with the stdio transport, stdout carries the protocol messages. The MCP library sends
-  stray library output to stderr while it serves, and `mcp_server.py` does the same at exit, where LiteLLM (used by
+  stray library output to stderr while it serves, and `mcp_tools/mcp_server.py` does the same at exit, where LiteLLM (used by
   GraphRAG) prints a log line.
 
 ## 🔗 Related projects

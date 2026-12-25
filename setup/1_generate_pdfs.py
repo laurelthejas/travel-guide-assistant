@@ -1,14 +1,18 @@
 """
 Step 1 - Create 10 travel guide PDFs (5 pages each) in data/pdfs/.
 
-Run:  .venv\\Scripts\\python.exe 1_generate_pdfs.py
+Run:  .venv\\Scripts\\python.exe setup\\1_generate_pdfs.py
 """
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.lib.units import cm
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 
-import config
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+import config  # noqa: E402
 from city_content import CITIES
 
 styles = getSampleStyleSheet()

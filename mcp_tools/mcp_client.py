@@ -1,5 +1,5 @@
 """
-mcp_client.py - connects to mcp_server.py the way any MCP client does: it starts the server as a
+mcp_tools/mcp_client.py - connects to mcp_server.py the way any MCP client does: it starts the server as a
 subprocess, then lists or calls its tools over stdin/stdout. Used by the app's 🔌 MCP tab.
 """
 import asyncio
@@ -9,7 +9,7 @@ from mcp import Client, StdioServerParameters
 
 import config
 
-SERVER = StdioServerParameters(command=sys.executable, args=[str(config.ROOT / "mcp_server.py")], cwd=config.ROOT)
+SERVER = StdioServerParameters(command=sys.executable, args=[str(config.ROOT / "mcp_tools" / "mcp_server.py")], cwd=config.ROOT)
 TIMEOUT_SECONDS = 300   # GraphRAG answers take about 20-30 s on a laptop CPU
 
 

@@ -1,4 +1,4 @@
-# 🖱️ Browser Agent: an LLM that uses the app by itself
+# 🧑‍💻 Browser Agent: an LLM that uses the app by itself
 
 The agent opens the Travel Guide Assistant in a browser, reads the page, chooses what to do next, and brings back the
 answer. It works in a **ReAct** loop, short for "Reason + Act". (It is not related to the JavaScript library with the same name.)
@@ -25,7 +25,7 @@ Every turn has three parts:
 |---|---|---|
 | 👁️ **Observation** | The page is read: the open tab, the question box and the answer | Playwright, which controls the browser |
 | 💭 **Thought** | One short sentence about the situation | The LLM |
-| 🖱️ **Action** | One choice from the actions that are possible at that moment | The LLM chooses, Playwright carries it out |
+| ⌨️🖱️ **Action** | One choice from the actions that are possible at that moment | The LLM chooses, Playwright carries it out |
 
 The result of the action is what the agent reads in the next turn. The loop ends when the LLM chooses `finish`.
 
@@ -33,7 +33,7 @@ The result of the action is what the agent reads in the next turn. The loop ends
 
 A complete run looks like this:
 
-| Turn | 👁️ Observation | 💭 Thought | 🖱️ Action |
+| Turn | 👁️ Observation | 💭 Thought | ⌨️🖱️ Action |
 |---|---|---|---|
 | 1 | Open tab: Overview. Question box: none. Answer: none. | The Agentic RAG tab is not open yet, so I ask the right question. | `open the Agentic RAG tab` |
 | 2 | Open tab: Agentic RAG. Question box: wrong question. Answer: none. | The Agentic RAG tab is open and the box has the wrong question, so I type the question. | `type the question` |
@@ -66,7 +66,7 @@ actions that make sense on the page:
 
 - 🏠 **One address only:** the agent's browser can load only the app itself, `http://localhost:8501` on the same computer.
   Requests to websites and to other local ports are blocked, and pop-ups are closed.
-- 🚫 **No free browsing:** there is no "go to an address" action, and the model never sees or writes an address.
+- 🛤️ **App actions only:** there is no "go to an address" action, and the model never sees or writes an address.
 - 🧼 **A clean browser:** every run starts with a fresh profile, without the cookies, logins or history of the normal browser.
 - 🔒 **A short list of actions:** downloads, feedback, and the GraphRAG, Compare All, Evaluation, MCP and Browser Agent tabs are not
   on it.
@@ -76,7 +76,7 @@ actions that make sense on the page:
 
 Start the app with `start_demo.bat`. The agent uses Edge or Chrome, whichever is installed.
 
-**In the app:** open the 🖱️ **Browser Agent** tab, choose one of the 12 practice tasks or type a question, and press **Start**. Each turn appears with its observation, thought, action
+**In the app:** open the 🧑‍💻 **Browser Agent** tab, choose one of the 12 practice tasks or type a question, and press **Start**. Each turn appears with its observation, thought, action
 and a screenshot. Tick **Show the agent's browser window** to watch it click.
 
 ![A run in progress](images/browser_agent_running.png)

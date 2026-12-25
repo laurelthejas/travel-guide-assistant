@@ -7,15 +7,12 @@ __pycache__/
 models/
 *.gguf
 
-# Built indexes - rebuild with 2_build_chroma.py / 3_build_graphrag.py
+# Built indexes - rebuild with setup/2_build_chroma.py / setup/3_build_graphrag.py
 chroma_db/
 graphrag/input/
 graphrag/output/
 graphrag/cache/
 graphrag/logs/
-
-# Secrets
-.env
 
 # Logs and runtime data
 *.log

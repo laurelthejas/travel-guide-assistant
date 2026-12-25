@@ -1,7 +1,7 @@
 """
 graph_rag.py - Microsoft GraphRAG.
 
-Indexing (3_build_graphrag.py) turned the PDFs into a KNOWLEDGE GRAPH:
+Indexing (setup/3_build_graphrag.py) turned the PDFs into a KNOWLEDGE GRAPH:
     entities (EIFFEL TOWER, GUSTAVE EIFFEL, ...) + relationships between them
     + communities (clusters of related entities) + community summary reports
 

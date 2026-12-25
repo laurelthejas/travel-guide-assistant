@@ -1,5 +1,5 @@
 """
-mcp_server.py - the Travel Guide Assistant as an MCP (Model Context Protocol) server.
+mcp_tools/mcp_server.py - the Travel Guide Assistant as an MCP (Model Context Protocol) server.
 
 MCP is an open standard that lets AI applications discover and call external tools. This server
 offers the 10 travel guides and the three approaches as tools:
@@ -17,6 +17,7 @@ run it by hand. The local model server must be running (start_demo.bat or start_
 import os
 import sys
 import time
+from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from mcp.server import MCPServer
@@ -24,7 +25,8 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-import config
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+import config  # noqa: E402
 
 server = MCPServer(
     name="travel-guide-assistant",
@@ -44,11 +46,11 @@ def _check_ready(needs_graph=False):
         raise ToolError("The local model server is not running. Start it with start_demo.bat or "
                         "start_llm_server.bat, then try again.")
     if not config.CHROMA_DIR.exists():
-        raise ToolError("The RAG index is not built yet. Run 2_build_chroma.py first.")
+        raise ToolError("The RAG index is not built yet. Run setup\\2_build_chroma.py first.")
     if needs_graph:
         from rag import graph_rag   # loads Microsoft GraphRAG, which takes a while
         if not graph_rag.index_ready():
-            raise ToolError("The GraphRAG index is not built yet. Run 3_build_graphrag.py first.")
+            raise ToolError("The GraphRAG index is not built yet. Run setup\\3_build_graphrag.py first.")
 
 
 @server.tool(annotations=READ_ONLY)

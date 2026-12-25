@@ -3,12 +3,16 @@ Step 2 - Build the vector index for classic RAG.
 
 PDF pages -> text chunks -> embeddings (bge-small) -> ChromaDB (saved in chroma_db/)
 
-Run (with the LLM server running):  .venv\\Scripts\\python.exe 2_build_chroma.py
+Run (with the LLM server running):  .venv\\Scripts\\python.exe setup\\2_build_chroma.py
 """
 import chromadb
 from pypdf import PdfReader
 
-import config
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+import config  # noqa: E402
 from rag import llm
 
 
