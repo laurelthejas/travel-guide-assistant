@@ -12,7 +12,7 @@ import streamlit as st
 from pypdf import PdfReader
 
 import config
-import mcp_client
+from mcp_tools import mcp_client
 from browser_agent import process as browser_run
 from rag import agentic_rag, basic_rag, evaluation, graph_rag, llm
 
@@ -66,10 +66,10 @@ def timed(fn, *args):
     return result, round(time.time() - start, 1)
 
 
-GRAPH_MISSING = "GraphRAG index not built yet. Run `.venv\\Scripts\\python.exe 3_build_graphrag.py` first."
+GRAPH_MISSING = "GraphRAG index not built yet. Run `.venv\\Scripts\\python.exe setup\\3_build_graphrag.py` first."
 
 tabs = st.tabs(["📘 Overview", "📄 Documents", "🔎 RAG", "🕸️ GraphRAG", "🤖 Agentic RAG",
-                "⚖️ Compare All", "✅ Evaluation", "🔌 MCP", "🖱️ Browser Agent"])
+                "⚖️ Compare All", "✅ Evaluation", "🔌 MCP", "🧑‍💻 Browser Agent"])
 
 # ================================================================== OVERVIEW
 with tabs[0]:
@@ -288,7 +288,7 @@ def schema_input(tool_name, field, spec):
 
 with tabs[7]:
     st.subheader("🔌 The three approaches as an MCP server")
-    st.markdown("`mcp_server.py` offers the guides and the three approaches as tools through the **Model Context "
+    st.markdown("`mcp_tools/mcp_server.py` offers the guides and the three approaches as tools through the **Model Context "
                 "Protocol (MCP)**, an open standard for connecting AI applications to tools and data. This tab is an "
                 "MCP client: it starts the server, asks which tools it has, and calls them over stdin/stdout, the "
                 "same way an IDE or a desktop AI assistant would.")
@@ -356,7 +356,7 @@ def show_agent_run():
             with st.container(border=True):
                 text, picture = st.columns([3, 2])
                 text.markdown(f"**Turn {event['turn']}**\n\n👁️ **Observation:** {event['page']}\n\n"
-                              f"💭 **Thought:** {event['thought']}\n\n🖱️ **Action:** {event['action']}")
+                              f"💭 **Thought:** {event['thought']}\n\n⌨️🖱️ **Action:** {event['action']}")
                 text.caption(f"Chosen from: {', '.join(event['options'])}. {event['note']}")
                 if event["shot"] and Path(event["shot"]).exists():
                     picture.image(event["shot"], caption="The page after this turn")
@@ -366,7 +366,7 @@ def show_agent_run():
 
 
 with tabs[8]:
-    st.subheader("🖱️ An agent that uses this app in a browser")
+    st.subheader("🧑‍💻 An agent that uses this app in a browser")
     st.markdown("The agent opens this app in its own browser window and does one task there. It works in a **ReAct** loop "
                 "(reason + act): it reads the page, writes a short thought, and chooses an action. The result is what "
                 "it reads next. It uses the same model as the other tabs and stays inside this app.")

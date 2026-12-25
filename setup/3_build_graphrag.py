@@ -9,15 +9,18 @@ Step 3 - Build the Microsoft GraphRAG knowledge graph.
        "fast"     = entities/relationships found with NLP (noun phrases), LLM only writes summaries
        "standard" = the LLM extracts entities/relationships (needs a bigger model, e.g. Llama 3.2 3B)
 
-Run (with the LLM server running):  .venv\\Scripts\\python.exe 3_build_graphrag.py
+Run (with the LLM server running):  .venv\\Scripts\\python.exe setup\\3_build_graphrag.py
 """
 import subprocess
 import sys
 
+from pathlib import Path
+
 import yaml
 from pypdf import PdfReader
 
-import config
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+import config  # noqa: E402
 
 ROOT = config.GRAPHRAG_ROOT
 METHOD = "fast"          # change to "standard" when using a bigger LLM (see config.py)

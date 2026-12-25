@@ -1,5 +1,5 @@
 """
-process.py - lets the app start, follow and stop one agent run. Used by the 🖱️ Browser Agent tab.
+process.py - lets the app start, follow and stop one agent run. Used by the 🧑‍💻 Browser Agent tab.
 
 The agent runs as a separate program (run_browser_agent.py --json), so the app stays responsive and "Stop" can end the
 agent and its browser without touching the app. The program writes one JSON line per turn to a file, which the tab reads.

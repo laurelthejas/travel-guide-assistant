@@ -17,7 +17,7 @@ from pathlib import Path
 #       file used:  bge-small-en-v1.5-q8_0.gguf from https://huggingface.co/CompendiumLabs/bge-small-en-v1.5-gguf
 # The model files are NOT in git. Download both into the models/ folder (one time, ~173 MB):
 #   .venv\Scripts\python.exe -c "from huggingface_hub import hf_hub_download as d; d('bartowski/SmolLM2-135M-Instruct-GGUF','SmolLM2-135M-Instruct-Q8_0.gguf',local_dir='models'); d('CompendiumLabs/bge-small-en-v1.5-gguf','bge-small-en-v1.5-q8_0.gguf',local_dir='models')"
-# The file names and short names (aliases) the server uses are set in llm_server_config.json.
+# The file names and short names (aliases) the server uses are set in llm/llm_server_config.json.
 LLM_BASE_URL = "http://127.0.0.1:8000/v1"
 CHAT_MODEL = "smollm2-135m"
 EMBED_MODEL = "bge-small"

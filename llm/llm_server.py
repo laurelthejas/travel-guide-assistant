@@ -1,5 +1,5 @@
 """
-llm_server.py - local OpenAI-compatible server for the chat + embedding models (llama.cpp).
+llm/llm_server.py - local OpenAI-compatible server for the chat + embedding models (llama.cpp).
 
 Models are listed in llm_server_config.json. Start with start_llm_server.bat and keep it open.
 The two model files must be in the models/ folder (they are not in git). Their sources, licenses and the
@@ -15,6 +15,7 @@ so even a tiny model returns valid JSON. We also add length limits to the
 schema, so small models can't ramble past the token limit and break the JSON.
 """
 import json
+from pathlib import Path
 
 MAX_STRING_CHARS = 200
 MAX_LIST_ITEMS = 2
@@ -90,7 +91,7 @@ class JsonSchemaAdapter:
 
 
 if __name__ == "__main__":
-    with open("llm_server_config.json", "rb") as f:
+    with open(Path(__file__).with_name("llm_server_config.json"), "rb") as f:
         file_settings = ConfigFileSettings.model_validate_json(f.read())
     server = ServerSettings.model_validate(file_settings)
     app = create_app(server_settings=server, model_settings=file_settings.models)

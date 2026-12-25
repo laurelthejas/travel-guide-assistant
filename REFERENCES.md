@@ -1,4 +1,4 @@
-# Third-party notices
+# References
 
 This repository includes files from the project below. Everything else is covered by the MIT license in [LICENSE](LICENSE).
 
