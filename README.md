@@ -1,7 +1,7 @@
 # 🧭 Travel Guide Assistant: RAG vs GraphRAG vs Agentic RAG
 
 An app that answers questions about **10 city travel guides (PDF, 5 pages each)** in three different
-ways, so they can be compared side by side. Everything runs **locally on a normal laptop CPU**: no cloud, no API keys.
+ways, so they can be compared side by side. Everything runs **locally on a normal laptop CPU**, with no dependency on the cloud.
 
 | Approach | How it finds knowledge | Built with |
 |---|---|---|
