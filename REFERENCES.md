@@ -38,3 +38,11 @@ SOFTWARE
 
 The models, SmolLM2-135M-Instruct (Apache 2.0) and BAAI bge-small-en-v1.5 (MIT), and the Python packages listed in
 `requirements.txt` are downloaded during setup and keep their own licenses.
+
+## Papers
+
+- Patrick Lewis and others. *Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks.* NeurIPS 2020. [arXiv:2005.11401](https://arxiv.org/abs/2005.11401). The idea behind the RAG tab: look up relevant text first, then let the model answer from it.
+- Darren Edge and others. *From Local to Global: A Graph RAG Approach to Query-Focused Summarization.* 2024. [arXiv:2404.16130](https://arxiv.org/abs/2404.16130). The method behind the GraphRAG tab, with its knowledge graph, community summaries, and local and global search.
+- Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan and Yuan Cao. *ReAct: Synergizing Reasoning and Acting in Language Models.* ICLR 2023. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629). The thought-then-action loop of the browser agent.
+- Loubna Ben Allal and others. *SmolLM2: When Smol Goes Big – Data-Centric Training of a Small Language Model.* 2025. [arXiv:2502.02737](https://arxiv.org/abs/2502.02737). The 135M-parameter model that writes every answer.
+- Shitao Xiao, Zheng Liu, Peitian Zhang, Niklas Muennighoff, Defu Lian and Jian-Yun Nie. *C-Pack: Packed Resources For General Chinese Embeddings.* SIGIR 2024. [arXiv:2309.07597](https://arxiv.org/abs/2309.07597). The paper behind the bge-small-en-v1.5 embedding model used for search and grading.

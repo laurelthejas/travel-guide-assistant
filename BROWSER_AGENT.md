@@ -29,7 +29,7 @@ Every turn has three parts:
 
 The result of the action is what the agent reads in the next turn. The loop ends when the LLM chooses `finish`.
 
-![The loop: the task starts it; in each turn Playwright reads the page, the LLM writes a short thought and picks one action from a short list, and the page change starts the next turn. Choosing finish copies the answer from the page. The agent stays inside this app, with at most 10 turns and a Stop button.](images/browser_agent_flow.svg)
+![The loop: the task starts it. In each turn Playwright reads the page, the LLM writes a short thought and picks one action from a short list, and the page change starts the next turn. Choosing finish copies the answer from the page. The agent stays inside this app, with at most 10 turns and a Stop button.](images/browser_agent_flow.svg)
 
 A complete run looks like this:
 
@@ -124,6 +124,53 @@ In `config.py`:
 
 The agent uses whichever model `config.py` sets for the app, so a larger one needs no other change.
 
+## The code in brief
+
+Three short pieces, shortened from `browser_agent/`.
+
+**🧩 The choice of action** (`agent.py`). The model must reply in JSON, and the schema allows only the actions in the
+list. In ReAct mode a short thought comes first, so it can guide the action:
+
+```python
+fields = {"action": {"type": "string", "enum": actions}}                   # only these actions are allowed
+if mode == "react":
+    fields = {"thought": {"type": "string", "maxLength": 120}, **fields}   # the thought comes first
+reply = llm.chat_json(messages, {"type": "object", "properties": fields, "required": list(fields)})
+thought, action = reply.get("thought", ""), reply["action"]
+```
+
+**🔄 The loop** (`agent.py`). Observe, think and act, until `finish` or the turn and time limits:
+
+```python
+for turn in range(1, config.AGENT_MAX_TURNS + 1):
+    actions = [a for a in page.possible_actions(seen) if a not in useless]   # only actions that make sense now
+    order.shuffle(actions)                                                   # a real choice, not "pick the first"
+    thought, action = decide(task, describe(seen, task["question"]), actions, mode, seed * 1000 + turn)
+    if action == "finish":
+        answer = seen["answer"]                                              # copied from the page, never rewritten
+        break
+    page.do(action, task["question"])                                        # Playwright clicks or types
+    after = page.observe()
+    useless = set() if after != seen else useless | {action}                # changed nothing: not offered again for now
+    seen = after
+```
+
+**🏠 The address check** (`page.py`). Every request the browser makes goes through a guard, and only the app's own
+address gets through:
+
+```python
+def same_app(url):
+    here, app = urlsplit(url), urlsplit(config.APP_URL)
+    return here.scheme in ("http", "ws") and (here.hostname, here.port) == (app.hostname, app.port)
+
+def _guard(self, route):                   # called for every page, image and script the browser asks for
+    if same_app(route.request.url):
+        route.continue_()
+    else:
+        self.blocked.append(route.request.url)
+        route.abort()
+```
+
 ## Where to find each part in the code
 
 | Part | File |
@@ -138,6 +185,8 @@ The agent uses whichever model `config.py` sets for the app, so a larger one nee
 
 Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao.
 *ReAct: Synergizing Reasoning and Acting in Language Models*. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).
+
+How this agent fits with the rest of the app is in [DETAILS.md](DETAILS.md).
 
 The code, prompt and tasks here were written for this project. The browser is controlled with
 [Playwright for Python](https://github.com/microsoft/playwright-python) (Apache 2.0).
