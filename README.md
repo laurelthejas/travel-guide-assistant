@@ -1,7 +1,7 @@
 # 🧭 Travel Guide Assistant: RAG vs GraphRAG vs Agentic RAG
 
 An app that answers questions about **10 city travel guides (PDF, 5 pages each)** in three different
-ways, so they can be compared side by side. Everything runs **locally on a normal laptop CPU**: no cloud, no API keys.
+ways, so they can be compared side by side. Everything runs **locally on a normal laptop CPU**, with no dependency on the cloud.
 
 | Approach | How it finds knowledge | Built with |
 |---|---|---|
@@ -14,7 +14,7 @@ The same three approaches are also available to other AI applications through an
 
 ![How a question is answered: it comes from the app, an MCP client or the browser agent, goes to RAG, GraphRAG or Agentic RAG, and a 135M language model on this computer writes the answer with its sources.](images/travel_flow.svg)
 
-> 🪟 Built and tested on Windows 11, so the `.bat` launchers and setup commands below are for Windows; on macOS or Linux the Python code should work as is, started with `python llm/llm_server.py` and then `streamlit run app.py`.
+> 🪟 Built and tested on Windows 11, so the `.bat` launchers and setup commands below are for Windows. On macOS or Linux the Python code should work as is, started with `python llm/llm_server.py` and then `streamlit run app.py`.
 
 ## Quick start
 
@@ -47,7 +47,7 @@ Double-clicking again while the app is running just opens it in the browser agai
 📖 [DETAILS.md](DETAILS.md) explains RAG, GraphRAG, Agentic RAG, the evaluation and the MCP server, with a screenshot of each.
 
 💡 Every question box has a **Sample questions** dropdown: pick one of 9 questions, or type a new one as before. Each
-sample was tested several times and answered correctly by all three approaches (GraphRAG with local search); they are
+sample was tested several times and answered correctly by all three approaches (GraphRAG with local search). They are
 listed in `data/datasets/sample_questions.json`.
 
 ## The models
@@ -60,8 +60,8 @@ listed in `data/datasets/sample_questions.json`.
 Both run in [llama.cpp](https://github.com/ggml-org/llama.cpp) (via `llama-cpp-python`), which offers an
 OpenAI-compatible API on `http://127.0.0.1:8000/v1`.
 
-> The answer model is deliberately compact (135M parameters), so the whole system runs offline on a laptop CPU;
-> expect short and sometimes wrong answers. The comparison therefore shows how much each retrieval approach adds. To use a bigger model, see [Using a bigger model](#using-a-bigger-model).
+> The answer model is deliberately compact (135M parameters), so the whole system runs offline on a laptop CPU,
+> and its answers are short and sometimes wrong. The comparison therefore shows how much each retrieval approach adds. To use a bigger model, see [Using a bigger model](#using-a-bigger-model).
 
 ## Expected results
 
@@ -216,9 +216,9 @@ Answers get much better with a bigger model, for example **Llama 3.2 3B via [Oll
 
 ## License
 
-MIT: see [LICENSE](LICENSE). The GraphRAG prompt and settings files come from Microsoft GraphRAG (also MIT); its
-notice and the list of included files are in [REFERENCES.md](REFERENCES.md). The models and Python
-packages are downloaded during setup and keep their own licenses.
+MIT: see [LICENSE](LICENSE).
+
+Datasets, models and libraries by other authors are acknowledged in [REFERENCES.md](REFERENCES.md).
 
 ## Design notes
 

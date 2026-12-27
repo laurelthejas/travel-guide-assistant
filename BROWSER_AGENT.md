@@ -3,7 +3,7 @@
 The agent opens the Travel Guide Assistant in a browser, reads the page, chooses what to do next, and brings back the
 answer. It works in a **ReAct** loop, short for "Reason + Act". (It is not related to the JavaScript library with the same name.)
 
-It runs on the same 135M-parameter model as the rest of the app, on a laptop CPU, with no cloud and no API keys. In testing it
+It runs on the same 135M-parameter model as the rest of the app, on a laptop CPU, with no dependency on the cloud. In testing it
 **completed all 36 runs with the right answer**, each in the shortest possible path of 4 turns ([results](#results)).
 
 ![The Browser Agent tab after a completed task](images/browser_agent_result.png)
