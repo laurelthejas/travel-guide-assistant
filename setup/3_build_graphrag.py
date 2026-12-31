@@ -19,7 +19,7 @@ from pathlib import Path
 import yaml
 from pypdf import PdfReader
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the repo folder, for config and rag
 import config  # noqa: E402
 
 ROOT = config.GRAPHRAG_ROOT
@@ -74,11 +74,12 @@ def configure():
     settings_file = ROOT / "settings.yaml"
     s = yaml.safe_load(settings_file.read_text(encoding="utf-8"))
 
-    # --- models: use our local OpenAI-compatible server (llama.cpp or Ollama)
+    # --- models: use our local OpenAI-compatible server (llama.cpp or Ollama).
+    # GraphRAG accepts no model settings without an API key, so it gets a placeholder that the local server never reads.
     for section, model in [("completion_models", config.CHAT_MODEL), ("embedding_models", config.EMBED_MODEL)]:
         for model_cfg in s[section].values():
             model_cfg.update({"model_provider": "openai", "model": model,
-                              "api_base": config.LLM_BASE_URL, "api_key": config.API_KEY})
+                              "api_base": config.LLM_BASE_URL, "api_key": "not-needed"})
     # cap answer length - small models otherwise may ramble until the context is full
     for model_cfg in s["completion_models"].values():
         model_cfg["call_args"] = {"max_tokens": 400}

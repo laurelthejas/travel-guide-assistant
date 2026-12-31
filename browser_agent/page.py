@@ -118,7 +118,7 @@ class AppPage:
         """What the agent can see now, as a small dictionary."""
         panel = self._panel()
         box = panel.get_by_label("Your question", exact=True)
-        answers = panel.locator('[data-testid="stAlert"]')
+        answers = panel.locator('[data-testid="stAlertContentSuccess"]')    # a failed run shows in red, never here
         tab = plain(self.page.locator('[role="tab"][aria-selected="true"]').first.inner_text())
         shown = self.asked and self.asked[0] == tab and answers.count()
         return {

@@ -11,8 +11,9 @@ chromadb==1.5.9
 graphrag==3.3.0
 # Agentic RAG
 langgraph==1.2.14
-# LLM client (OpenAI-compatible API) + PDFs + data
+# Used by GraphRAG to reach the local server, pinned to the tested version
 openai==2.54.0
+# PDFs + data
 pypdf==6.20.0
 reportlab==5.0.1
 pandas==3.0.6

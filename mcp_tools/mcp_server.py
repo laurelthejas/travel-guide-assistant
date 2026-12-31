@@ -25,7 +25,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the repo folder, for config and rag
 import config  # noqa: E402
 
 server = MCPServer(

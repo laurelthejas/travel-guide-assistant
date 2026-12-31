@@ -29,6 +29,7 @@ if not llm.server_is_up():
 # ------------------------------------------------------------------ helpers
 SAMPLE_QUESTIONS = [s["question"] for s in json.loads(config.SAMPLE_QUESTIONS.read_text(encoding="utf-8"))]
 TYPE_OWN = "✏️ Type your own question below"
+MAX_QUESTION = 300   # characters; far longer than any travel question, and short enough to pass to the agent's run
 
 
 def ask_box(key, default):
@@ -44,7 +45,7 @@ def ask_box(key, default):
     st.selectbox("Sample questions", [TYPE_OWN, *SAMPLE_QUESTIONS], key=s_key, on_change=use_sample,
                  help="Each sample was tested several times and answered correctly by RAG, "
                       "GraphRAG (local search) and Agentic RAG.")
-    question = st.text_input("Your question", key=q_key)
+    question = st.text_input("Your question", key=q_key, max_chars=MAX_QUESTION)
     return question if st.button("Ask", key=f"b_{key}", type="primary") else None
 
 
@@ -62,8 +63,13 @@ def timed(fn, *args):
     try:
         result = fn(*args)
     except Exception as err:
-        result = {"answer": f"⚠️ Error: {err}"}
+        result = {"answer": f"Error: {err}", "failed": True}
     return result, round(time.time() - start, 1)
+
+
+def show_answer(result, box=st.success):
+    """A failed run goes in a red box, so it never looks like an answer."""
+    (st.error if result.get("failed") else box)(result["answer"])
 
 
 GRAPH_MISSING = "GraphRAG index not built yet. Run `.venv\\Scripts\\python.exe setup\\3_build_graphrag.py` first."
@@ -130,7 +136,7 @@ with tabs[2]:
             st.session_state.rag = (question, *timed(basic_rag.answer, question))
     if "rag" in st.session_state:
         q, result, secs = st.session_state.rag
-        st.success(result["answer"])
+        show_answer(result)
         st.caption(f"⏱️ {secs} s")
         with st.expander("1️⃣ RETRIEVER — chunks found in ChromaDB", expanded=True):
             for c in result.get("chunks", []):
@@ -158,7 +164,7 @@ with tabs[3]:
                 st.session_state.graph = (question, *timed(graph_rag.answer, question, method))
         if "graph" in st.session_state:
             q, result, secs = st.session_state.graph
-            st.success(result["answer"])
+            show_answer(result)
             st.caption(f"⏱️ {secs} s")
             entities = graph_rag.graph_retrieve(q)["entities"]
             if entities:
@@ -190,7 +196,7 @@ with tabs[4]:
             st.session_state.agent = (question, *timed(agentic_rag.answer, question))
     if "agent" in st.session_state:
         q, result, secs = st.session_state.agent
-        st.success(result["answer"])
+        show_answer(result)
         st.caption(f"⏱️ {secs} s")
         st.markdown("**Agent trace (what the agent decided, step by step):**")
         for step in result.get("steps", []):
@@ -216,7 +222,7 @@ with tabs[5]:
         for col, (name, (result, secs)) in zip(st.columns(3), runs.items()):
             with col:
                 st.markdown(f"### {name}")
-                st.info(result["answer"])
+                show_answer(result, st.info)
                 st.caption(f"⏱️ {secs} s")
                 feedback_box(name, q, result["answer"], f"cmp_{name}")
 
@@ -338,7 +344,8 @@ with tabs[7]:
             st.markdown("Most MCP clients accept a server entry like this. They start the server themselves, so "
                         "only the model server needs to be running.")
             st.code(json.dumps({"mcpServers": {"travel-guide-assistant": {
-                "command": mcp_client.SERVER.command, "args": mcp_client.SERVER.args}}}, indent=2), language="json")
+                "command": mcp_client.SERVER.command.replace("\\", "/"),          # forward slashes: valid on Windows, easier to read
+                "args": [a.replace("\\", "/") for a in mcp_client.SERVER.args]}}}, indent=2), language="json")
 
 
 # ================================================================== BROWSER AGENT
@@ -376,7 +383,8 @@ with tabs[8]:
     if task is None:
         tab_col, question_col = st.columns([1, 4])
         task = {"tab": tab_col.selectbox("Tab", ["RAG", "Agentic RAG"], key="agent_tab"),
-                "question": " ".join(question_col.text_input("Question for the agent", key="agent_question").split())}
+                "question": " ".join(question_col.text_input("Question for the agent", key="agent_question",
+                                                               max_chars=MAX_QUESTION).split())}
     visible = st.checkbox("Show the agent's browser window")
     busy = browser_run.running()
     start_col, stop_col, _ = st.columns([1, 1, 6])

@@ -4,11 +4,11 @@ The agent opens the Travel Guide Assistant in a browser, reads the page, chooses
 answer. It works in a **ReAct** loop, short for "Reason + Act". (It is not related to the JavaScript library with the same name.)
 
 It runs on the same 135M-parameter model as the rest of the app, on a laptop CPU, with no dependency on the cloud. In testing it
-**completed all 36 runs with the right answer**, each in the shortest possible path of 4 turns ([results](#results)).
+**completed all 36 runs with the right answer**, each in the shortest possible path of 4 turns ([results](#-results)).
 
 ![The Browser Agent tab after a completed task](images/browser_agent_result.png)
 
-## What it does
+## 📌 What it does
 
 A task names a tab and a question, for example:
 
@@ -17,7 +17,7 @@ A task names a tab and a question, for example:
 The agent starts on the Overview tab and has to find its own way: open the right tab, type the question, click **Ask**,
 notice that the answer has arrived, and finish.
 
-## How the loop works
+## 🔄 How the loop works
 
 Every turn has three parts:
 
@@ -45,7 +45,7 @@ The answer it brought back: **The currency in Tokyo is the Japanese yen (JPY).**
 Turn 3 shows the guided choices at work: the thought already looks ahead to the answer, but `finish` is offered only once an answer
 is on the page, so the agent clicks **Ask** first.
 
-## Guided choices
+## 🚦 Guided choices
 
 Guided choices are what make a 135M-parameter model a dependable agent. In every turn it chooses from a short list with only the
 actions that make sense on the page:
@@ -62,7 +62,7 @@ actions that make sense on the page:
 - 🔁 **Recovery:** an action that changed nothing is not offered again until the page changes.
 - 📋 **An exact answer:** the answer is copied from the page. The model does not rewrite it.
 
-## It stays inside this app
+## 🛡️ It stays inside this app
 
 - 🏠 **One address only:** the agent's browser can load only the app itself, `http://localhost:8501` on the same computer.
   Requests to websites and to other local ports are blocked, and pop-ups are closed.
@@ -72,7 +72,28 @@ actions that make sense on the page:
   on it.
 - ⏹️ **Always under control:** one run at a time, at most 10 turns, no new turn after 10 minutes, and a **Stop** button.
 
-## How to run it
+## 📊 Results
+
+All 12 practice tasks were run 3 times in each mode, 36 runs per mode, on a laptop CPU. A task counts as completed only
+if the agent opened the right tab, asked the right question and finished with the answer on the page.
+
+| Mode | How it chooses | Tasks completed | RAG tab | Agentic RAG tab | Average turns | Average time |
+|---|---|---|---|---|---|---|
+| 💭 **ReAct** | A thought, then an action | 36 of 36 (100%) | 18 of 18 | 18 of 18 | 4.0 | 15 s |
+| ⚡ **Act** | An action without a thought | 36 of 36 (100%) | 18 of 18 | 18 of 18 | 5.2 | 14 s |
+| 🎲 **Random** | A random action from the same list | 6 of 36 (17%) | 6 of 18 | 0 of 18 | 9.0 | 14 s |
+
+The averages are for the completed runs.
+
+- ✅ **The model makes real choices:** ReAct completed 6 times as many tasks as random choices from the same lists.
+- 🎯 **Right answers:** every completed task ended with the correct answer to its question.
+- 💭 **The thought saves turns:** ReAct always took the shortest path of 4 turns, while Act needed 5.2 on average. Act is slightly faster
+  overall, because it writes less. `--mode act` runs the agent that way.
+- 🧭 **Seeing the page, not the question:** the model is told which tab to use and whether the question in the box is the right one,
+  but not the question's text. This keeps its thoughts on the page, and the agent types the exact question. The runs therefore
+  differ in the tab and in the order of the actions.
+
+## 🚀 How to run it
 
 Start the app with `start_demo.bat`. The agent uses Edge or Chrome, whichever is installed.
 
@@ -90,28 +111,7 @@ and a screenshot. Tick **Show the agent's browser window** to watch it click.
 .venv\Scripts\python.exe run_browser_agent.py --evaluate         # every task, 3 times, in all three modes (about an hour)
 ```
 
-## Results
-
-All 12 practice tasks were run 3 times in each mode, 36 runs per mode, on a laptop CPU. A task counts as completed only
-if the agent opened the right tab, asked the right question and finished with the answer on the page.
-
-| Mode | How it chooses | Tasks completed | RAG tab | Agentic RAG tab | Average turns | Average time |
-|---|---|---|---|---|---|---|
-| 💭 **ReAct** | A thought, then an action | **36 of 36 (100%)** | 18 of 18 | 18 of 18 | 4.0 | 15 s |
-| ⚡ **Act** | An action without a thought | **36 of 36 (100%)** | 18 of 18 | 18 of 18 | 5.2 | 14 s |
-| 🎲 **Random** | A random action from the same list | 6 of 36 (17%) | 6 of 18 | 0 of 18 | 9.0 | 14 s |
-
-The averages are for the completed runs.
-
-- ✅ **The model makes real choices:** ReAct completed 6 times as many tasks as random choices from the same lists.
-- 🎯 **Right answers:** every completed task ended with the correct answer to its question.
-- 💭 **The thought saves turns:** ReAct always took the shortest path of 4 turns, while Act needed 5.2 on average. Act is slightly faster
-  overall, because it writes less. `--mode act` runs the agent that way.
-- 🧭 **Seeing the page, not the question:** the model is told which tab to use and whether the question in the box is the right one,
-  but not the question's text. This keeps its thoughts on the page, and the agent types the exact question. The runs therefore
-  differ in the tab and in the order of the actions.
-
-## Settings
+## ⚙️ Settings
 
 In `config.py`:
 
@@ -124,7 +124,7 @@ In `config.py`:
 
 The agent uses whichever model `config.py` sets for the app, so a larger one needs no other change.
 
-## The code in brief
+## 🔍 The code in brief
 
 Three short pieces, shortened from `browser_agent/`.
 
@@ -171,7 +171,7 @@ def _guard(self, route):                   # called for every page, image and sc
         route.abort()
 ```
 
-## Where to find each part in the code
+## 📁 Where to find each part in the code
 
 | Part | File |
 |---|---|
@@ -181,12 +181,12 @@ def _guard(self, route):                   # called for every page, image and sc
 | Command line and evaluation | `run_browser_agent.py` |
 | The 12 practice tasks | `data/datasets/browser_tasks.json` |
 
-## Reference
+## 📜 Reference
 
 Shunyu Yao, Jeffrey Zhao, Dian Yu, Nan Du, Izhak Shafran, Karthik Narasimhan, Yuan Cao.
 *ReAct: Synergizing Reasoning and Acting in Language Models*. [arXiv:2210.03629](https://arxiv.org/abs/2210.03629).
 
 How this agent fits with the rest of the app is in [DETAILS.md](DETAILS.md).
 
-The code, prompt and tasks here were written for this project. The browser is controlled with
+The code, prompt and tasks here were written for this app. The browser is controlled with
 [Playwright for Python](https://github.com/microsoft/playwright-python) (Apache 2.0).

@@ -1,7 +1,8 @@
 # 🧭 How the Travel Guide Assistant Works
 
 This page shows each part of the app with a screenshot and a short piece of its code: the three ways of answering a
-question, the evaluation, the MCP server and the browser agent. All of it runs on a laptop CPU, with a 135M-parameter answer model and a 35 MB embedding model. For
+question, the evaluation, the MCP server and the browser agent. All of it runs on a laptop CPU, with a 135M-parameter answer model and a 35 MB embedding model. The 10 city guides were written for this app and turned into PDFs by `setup/1_generate_pdfs.py`, from the
+text in `setup/city_content.py`. Facts and prices in the guides are approximate and may change. Places and businesses are named only to describe them, with no connection to or endorsement of this app. For
 setup steps, see the [README](README.md).
 
 ## 🧱 From a language model to an agent
@@ -18,6 +19,8 @@ Each part of the app builds on the one before it:
 - 🧑‍💻 **ReAct agent:** the LLM uses the app itself. In each turn it reads the page, writes a short thought, picks one
   action such as typing a question or clicking Ask, and sees the result, until the task is done. See
   [BROWSER_AGENT.md](BROWSER_AGENT.md).
+
+Both models are used as published, with no training here: every part of the app runs inference on a laptop CPU.
 
 ## 🔎 RAG
 
@@ -67,8 +70,8 @@ else:
     response, context = asyncio.run(api.local_search(..., query=question))    # follows the items named in the question
 ```
 
-The graph itself is built once, by `setup/3_build_graphrag.py`, where the language model reads every chunk and writes
-down the items and links it finds.
+The graph itself is built once, by `setup/3_build_graphrag.py`. With the 135M-parameter model it uses the "fast"
+method: language rules find the items and links in each chunk, and the language model writes the community summaries.
 
 The tab also draws the part of the graph around the question, and lists the graph data the answer used.
 
@@ -167,12 +170,14 @@ average score, number of 👍 answers and time per answer, and breaks the scores
 
 *A full evaluation run on a laptop CPU, fully offline. GraphRAG leads overall and also handles questions that combine facts from several guides. RAG and Agentic RAG answer each question in under 4 seconds.*
 
-The answer model has only 135M parameters, which is what lets the whole app run offline on a laptop. Most missed answers come from its size, not from retrieval, and a larger model can be used with the same retrieval (see [Using a bigger model](README.md#using-a-bigger-model)).
+The answer model has only 135M parameters, which is what lets the whole app run offline on a laptop. Most missed answers come from its size, not from retrieval, and a larger model can be used with the same retrieval (see [Using a bigger model](README.md#-using-a-bigger-model)).
 
 ## 🔌 MCP server
 
 `mcp_tools/mcp_server.py` makes the guides and all three approaches available as tools through the Model Context
 Protocol (MCP), an open standard that lets AI applications call outside tools.
+
+![The MCP server: the MCP tab or any MCP-capable application talks to mcp_client.py, which exchanges JSON messages with mcp_server.py over standard input and output. The server offers 5 read-only tools: list_guides, search_guides, ask_rag, ask_graphrag and ask_agentic_rag. One call: the client starts the server, lists the tools, calls one by name with its inputs, and the result comes back as JSON](images/mcp_server.svg)
 
 ### 🧩 MCP in brief
 
@@ -246,4 +251,4 @@ choices, the safety limits, the results and short pieces of its code are in [BRO
 
 ## 📜 References
 
-The files included from another project, and the models and libraries the app uses, are listed in [REFERENCES.md](REFERENCES.md).
+The files included from Microsoft GraphRAG, and the models and libraries the app uses, are listed in [REFERENCES.md](REFERENCES.md).

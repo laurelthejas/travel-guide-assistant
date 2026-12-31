@@ -30,8 +30,6 @@ EMBED_MODEL = "bge-small"
 # EMBED_MODEL = "bge-m3"
 # NOTE: if you change EMBED_MODEL, rebuild both indexes (steps 2 and 3).
 
-API_KEY = "not-needed"  # local servers ignore the key, but the client needs one
-
 # bge models search better when the QUESTION (not the documents) gets this prefix.
 # Set to "" for other embedding models.
 QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
@@ -60,4 +58,4 @@ AGENT_BROWSERS = ["msedge", "chrome", "chromium"]   # tried in this order; "chro
 BROWSER_TASKS = DATASET_DIR / "browser_tasks.json"  # the agent's practice tasks (in git)
 AGENT_RUNS_DIR = ROOT / "data" / "agent_runs"       # screenshots and results of the agent (not in git)
 AGENT_LOG = AGENT_RUNS_DIR / "latest_run.jsonl"         # the turns of the run started in the app
-AGENT_MAX_SECONDS = 600                # a run is stopped after this many seconds
+AGENT_MAX_SECONDS = 600                # no new turn starts after this many seconds

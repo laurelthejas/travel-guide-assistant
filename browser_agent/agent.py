@@ -8,7 +8,7 @@ Each turn has three parts:
 The result of the action becomes the next observation, until the LLM chooses "finish".
 
 The method is described in "ReAct: Synergizing Reasoning and Acting in Language Models"
-(Yao et al., https://arxiv.org/abs/2210.03629). The code and the prompt here were written for this project.
+(Yao et al., https://arxiv.org/abs/2210.03629). The code and the prompt here were written for this app.
 
 Guided choices: the model gets the list of actions that are possible at that moment, and a JSON schema makes sure that
 it picks one of them. This makes even a 135M-parameter model a dependable agent: see the results in BROWSER_AGENT.md.

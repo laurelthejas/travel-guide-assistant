@@ -11,7 +11,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, PageBreak
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the project folder, for config and rag
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # the repo folder, for config and rag
 import config  # noqa: E402
 from city_content import CITIES
 
@@ -34,7 +34,8 @@ def make_footer(city):
 
 def build_pdf(city, info):
     path = config.PDF_DIR / f"{city.replace(' ', '_')}_Travel_Guide.pdf"
-    doc = SimpleDocTemplate(str(path), pagesize=A4, title=f"{city} Travel Guide",
+    # invariant: a fixed date and time zone in the file, so it does not record when or where it was made
+    doc = SimpleDocTemplate(str(path), pagesize=A4, title=f"{city} Travel Guide", invariant=True,
                             leftMargin=2.2 * cm, rightMargin=2.2 * cm, topMargin=2 * cm, bottomMargin=2 * cm)
     story = [Paragraph(f"{city} Travel Guide", TITLE),
              Paragraph(f"{info['tagline']} - {info['country']}", SUBTITLE)]
